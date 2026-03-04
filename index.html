@@ -6,7 +6,7 @@
   <title>Keep Typing and Nobody Explodes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -49,11 +49,6 @@
       <span class="wpm-target">/ <span id="wpmTarget">25</span></span>
     </div>
 
-    <!-- Countdown overlay -->
-    <div class="countdown-overlay hidden" id="countdownOverlay">
-      <span class="countdown-number" id="countdownNumber">3</span>
-    </div>
-
     <!-- Editor -->
     <div class="editor-container">
       <textarea id="editor" placeholder="Start typing to begin..." autofocus></textarea>
@@ -79,6 +74,7 @@
         <p id="modalSubtitle"></p>
         <div class="modal-stats">
           <div class="stat"><span class="stat-label">Average WPM</span><span id="statWpm" class="stat-value">0</span></div>
+          <div class="stat"><span class="stat-label">Peak WPM</span><span id="statPeakWpm" class="stat-value">0</span></div>
           <div class="stat"><span class="stat-label">Words Typed</span><span id="statWords" class="stat-value">0</span></div>
         </div>
         <div class="modal-actions">
@@ -114,15 +110,23 @@
           </div>
           <div class="setting-group">
             <label for="fontSizeSetting">Font Size</label>
-            <input type="range" id="fontSizeSetting" min="10" max="32" value="16">
-            <span class="setting-value" id="fontSizeValue">16px</span>
+            <input type="range" id="fontSizeSetting" min="10" max="32" value="26">
+            <span class="setting-value" id="fontSizeValue">26px</span>
           </div>
           <div class="setting-group">
             <label>Font</label>
             <div class="font-options">
-              <button class="font-btn" data-font="Newsreader">Newsreader</button>
+              <button class="font-btn active" data-font="Newsreader">Newsreader</button>
               <button class="font-btn" data-font="Inter">Inter</button>
-              <button class="font-btn active" data-font="Geist Mono">Geist Mono</button>
+              <button class="font-btn" data-font="Geist Mono">Geist Mono</button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label for="accentColorSetting">Accent Color</label>
+            <div class="color-picker-row">
+              <input type="color" id="accentColorSetting" value="#1A8917">
+              <span class="setting-value" id="accentColorValue">#1A8917</span>
+              <button class="btn-reset-color" id="resetColorBtn">Reset</button>
             </div>
           </div>
           <div class="setting-group">

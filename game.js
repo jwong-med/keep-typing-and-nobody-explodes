@@ -4,8 +4,8 @@ const state = {
   timerDuration: 5 * 60, // seconds
   fuseDuration: 30,      // seconds
   targetWpm: 25,
-  font: 'Geist Mono',
-  fontSize: 16,
+  font: 'Newsreader',
+  fontSize: 26,
   theme: 'light',
 
   // Runtime
@@ -15,6 +15,7 @@ const state = {
   fuseRemaining: 30,
   fuseBurning: false,
   currentWpm: 0,
+  peakWpm: 0,
 
   // WPM tracking
   charTimestamps: [],    // timestamps of each character typed
@@ -24,6 +25,9 @@ const state = {
   // Intervals
   timerInterval: null,
   wpmInterval: null,
+
+  // Waiting for first keystroke
+  waitingForInput: false,
 };
 
 // ===== DOM Elements =====
@@ -40,16 +44,16 @@ const el = {
   fuseSpark: $('#fuseSpark'),
   bombSvg: $('#bombSvg'),
   explosionSvg: $('#explosionSvg'),
-  countdownOverlay: $('#countdownOverlay'),
-  countdownNumber: $('#countdownNumber'),
   startOverlay: $('#startOverlay'),
   startBtn: $('#startBtn'),
   startWpm: $('#startWpm'),
   startTime: $('#startTime'),
   modalBackdrop: $('#modalBackdrop'),
+  endModal: $('#endModal'),
   modalTitle: $('#modalTitle'),
   modalSubtitle: $('#modalSubtitle'),
   statWpm: $('#statWpm'),
+  statPeakWpm: $('#statPeakWpm'),
   statWords: $('#statWords'),
   copyBtn: $('#copyBtn'),
   exportBtn: $('#exportBtn'),
@@ -65,6 +69,9 @@ const el = {
   wpmSettingValue: $('#wpmSettingValue'),
   fontSizeSetting: $('#fontSizeSetting'),
   fontSizeValue: $('#fontSizeValue'),
+  accentColorSetting: $('#accentColorSetting'),
+  accentColorValue: $('#accentColorValue'),
+  resetColorBtn: $('#resetColorBtn'),
 };
 
 // ===== Fuse Bar =====
@@ -107,6 +114,9 @@ function calculateWpm() {
 // ===== Update WPM Display =====
 function updateWpmDisplay() {
   state.currentWpm = calculateWpm();
+  if (state.currentWpm > state.peakWpm) {
+    state.peakWpm = state.currentWpm;
+  }
   el.wpmValue.textContent = state.currentWpm;
 
   if (state.currentWpm < state.targetWpm) {
@@ -171,47 +181,23 @@ function startGameLoop() {
   }, 100);
 }
 
-// ===== Countdown =====
-function startCountdown() {
-  // Hide start overlay, show countdown
-  el.startOverlay.classList.add('hidden');
-  el.countdownOverlay.classList.remove('hidden');
-
-  let count = 3;
-  el.countdownNumber.textContent = count;
-  // Re-trigger animation
-  el.countdownNumber.style.animation = 'none';
-  void el.countdownNumber.offsetHeight;
-  el.countdownNumber.style.animation = '';
-
-  const interval = setInterval(() => {
-    count--;
-    if (count > 0) {
-      el.countdownNumber.textContent = count;
-      // Re-trigger pulse animation
-      el.countdownNumber.style.animation = 'none';
-      void el.countdownNumber.offsetHeight;
-      el.countdownNumber.style.animation = '';
-    } else {
-      clearInterval(interval);
-      el.countdownOverlay.classList.add('hidden');
-      startGame();
-    }
-  }, 1000);
-}
-
 // ===== Start Game =====
 function startGame() {
-  state.gameStarted = true;
   state.gameOver = false;
   state.timerRemaining = state.timerDuration;
   state.fuseRemaining = state.fuseDuration;
   state.fuseBurning = false;
   state.currentWpm = 0;
+  state.peakWpm = 0;
   state.charTimestamps = [];
   state.totalCharsTyped = 0;
-  state.gameStartTime = Date.now();
+  state.gameStartTime = null;
 
+  // Game is ready but waiting for first keystroke
+  state.gameStarted = false;
+  state.waitingForInput = true;
+
+  el.startOverlay.classList.add('hidden');
   el.editor.value = '';
   el.editor.disabled = false;
   el.timer.textContent = formatTime(state.timerDuration);
@@ -223,8 +209,13 @@ function startGame() {
 
   // Focus editor
   setTimeout(() => el.editor.focus(), 100);
+}
 
-  // Start game loop
+// Called on first keystroke to actually start timers
+function activateGame() {
+  state.waitingForInput = false;
+  state.gameStarted = true;
+  state.gameStartTime = Date.now();
   startGameLoop();
 }
 
@@ -257,13 +248,30 @@ function endGame(won) {
   }
 
   el.statWpm.textContent = avgWpm;
+  el.statPeakWpm.textContent = state.peakWpm;
   el.statWords.textContent = wordCount;
+
+  // Reset shake class before showing modal
+  el.endModal.classList.remove('shaking');
   el.modalBackdrop.hidden = false;
+
+  // Shake modal on explosion (don't remove class — removing it re-triggers modalIn animation)
+  if (!won) {
+    void el.endModal.offsetHeight;
+    el.endModal.classList.add('shaking');
+  }
 }
 
 // ===== Editor Input Handling =====
 el.editor.addEventListener('input', (e) => {
-  if (!state.gameStarted || state.gameOver) return;
+  if (state.gameOver) return;
+
+  // Activate game on first keystroke
+  if (state.waitingForInput && !state.gameStarted) {
+    activateGame();
+  }
+
+  if (!state.gameStarted) return;
 
   // Track character timestamps for WPM
   // inputType 'insertText' = normal typing, 'insertLineBreak' = enter
@@ -327,7 +335,7 @@ el.playAgainBtn.addEventListener('click', () => {
 });
 
 // ===== Start Button =====
-el.startBtn.addEventListener('click', startCountdown);
+el.startBtn.addEventListener('click', startGame);
 
 // ===== Settings =====
 el.settingsBtn.addEventListener('click', () => {
@@ -383,6 +391,34 @@ el.fontSizeSetting.addEventListener('input', () => {
   el.editor.style.fontSize = val + 'px';
 });
 
+// Accent color setting
+const DEFAULT_ACCENT = '#1A8917';
+
+function setAccentColor(hex) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  // Darken by 15% for hover
+  const darken = (v) => Math.max(0, Math.round(v * 0.85));
+  const hoverHex = '#' + [darken(r), darken(g), darken(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+
+  document.documentElement.style.setProperty('--accent', hex);
+  document.documentElement.style.setProperty('--accent-hover', hoverHex);
+  document.documentElement.style.setProperty('--wpm-danger', hex);
+  document.documentElement.style.setProperty('--fuse-color', hex);
+
+  el.accentColorSetting.value = hex;
+  el.accentColorValue.textContent = hex.toUpperCase();
+}
+
+el.accentColorSetting.addEventListener('input', () => {
+  setAccentColor(el.accentColorSetting.value);
+});
+
+el.resetColorBtn.addEventListener('click', () => {
+  setAccentColor(DEFAULT_ACCENT);
+});
+
 // Font buttons
 $$('.font-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -414,10 +450,12 @@ function resetAndShowStart() {
   clearInterval(state.timerInterval);
   state.gameStarted = false;
   state.gameOver = false;
+  state.waitingForInput = false;
   state.timerRemaining = state.timerDuration;
   state.fuseRemaining = state.fuseDuration;
   state.fuseBurning = false;
   state.currentWpm = 0;
+  state.peakWpm = 0;
   state.charTimestamps = [];
   state.totalCharsTyped = 0;
 

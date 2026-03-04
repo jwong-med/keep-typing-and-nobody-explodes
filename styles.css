@@ -6,8 +6,8 @@
   --text: #1a1a1a;
   --text-secondary: #888888;
   --border: #d0d0d0;
-  --accent: #FF6600;
-  --accent-hover: #e55c00;
+  --accent: #1A8917;
+  --accent-hover: #157013;
   --editor-bg: #ffffff;
   --modal-bg: #ffffff;
   --overlay-bg: rgba(255, 255, 255, 0.97);
@@ -15,8 +15,8 @@
   --btn-secondary-bg: #f0f0f0;
   --btn-secondary-hover: #e5e5e5;
   --wpm-ok: #1a1a1a;
-  --wpm-danger: #FF6600;
-  --fuse-color: #FF6600;
+  --wpm-danger: #1A8917;
+  --fuse-color: #1A8917;
   --fuse-track: #e0e0e0;
 }
 
@@ -26,8 +26,8 @@
   --text: #e0e0e0;
   --text-secondary: #777777;
   --border: #333333;
-  --accent: #FF6600;
-  --accent-hover: #e55c00;
+  --accent: #1A8917;
+  --accent-hover: #157013;
   --editor-bg: #111111;
   --modal-bg: #222222;
   --overlay-bg: rgba(17, 17, 17, 0.97);
@@ -35,8 +35,8 @@
   --btn-secondary-bg: #222222;
   --btn-secondary-hover: #2a2a2a;
   --wpm-ok: #e0e0e0;
-  --wpm-danger: #FF6600;
-  --fuse-color: #FF6600;
+  --wpm-danger: #1A8917;
+  --fuse-color: #1A8917;
   --fuse-track: #333333;
 }
 
@@ -208,6 +208,7 @@ html, body {
   resize: none;
   outline: none;
   font-family: inherit;
+  font-weight: 300;
   transition: background 0.3s, color 0.3s;
 }
 
@@ -474,6 +475,41 @@ html, body {
   color: var(--text);
 }
 
+.color-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.color-picker-row input[type="color"] {
+  width: 36px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px;
+  cursor: pointer;
+  background: var(--bg);
+}
+
+.btn-reset-color {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-family: inherit;
+  padding: 4px 10px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.btn-reset-color:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
 .font-options,
 .theme-toggle {
   display: flex;
@@ -509,37 +545,7 @@ html, body {
   border-color: var(--accent);
 }
 
-/* ===== Countdown Overlay ===== */
-.countdown-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--overlay-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  transition: opacity 0.3s;
-}
-
-.countdown-overlay.hidden {
-  display: none;
-}
-
-.countdown-number {
-  font-size: 120px;
-  font-weight: 400;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  animation: countdownPulse 1s ease-in-out;
-}
-
-@keyframes countdownPulse {
-  0% { transform: scale(0.5); opacity: 0; }
-  30% { transform: scale(1.1); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-/* ===== Bomb shake animation ===== */
+/* ===== Shake animations ===== */
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-3px); }
@@ -550,6 +556,22 @@ html, body {
 
 .bomb-svg.shaking {
   animation: shake 0.4s ease-in-out;
+}
+
+@keyframes modalShake {
+  0%, 100% { transform: translateX(0); }
+  10% { transform: translateX(-6px); }
+  20% { transform: translateX(5px); }
+  30% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  50% { transform: translateX(-3px); }
+  60% { transform: translateX(2px); }
+  70% { transform: translateX(-1px); }
+  80% { transform: translateX(1px); }
+}
+
+.modal.shaking {
+  animation: modalShake 0.6s ease-out;
 }
 
 /* ===== Responsive ===== */
